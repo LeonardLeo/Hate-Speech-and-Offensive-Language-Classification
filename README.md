@@ -69,6 +69,10 @@ The decision tree has higher overall accuracy, but it identifies only 83 of the 
 
 The [full validation run](https://github.com/LeonardLeo/hate_speech_detection_model/actions/runs/47664242769) contains the recorded metrics, confusion matrices and four passing tests.
 
+## Follow-up decision-rule experiment
+
+Run `python refine.py` to compare three logistic regression configurations and class-specific score multipliers. The multipliers are chosen from a fixed grid using macro F1 on out-of-fold training predictions, not test labels. The original test partition is reused, so results are exploratory rather than independent validation. The refined model bundle stores the classifier and its decision rule separately from the original reference model.
+
 ## Interpretation and limitations
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
