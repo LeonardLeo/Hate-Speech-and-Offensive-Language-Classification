@@ -73,6 +73,21 @@ The [full validation run](https://github.com/LeonardLeo/hate_speech_detection_mo
 
 Run `python refine.py` to compare three logistic regression configurations and class-specific score multipliers. The multipliers are chosen from a fixed grid using macro F1 on out-of-fold training predictions, not test labels. The original test partition is reused, so results are exploratory rather than independent validation. The refined model bundle stores the classifier and its decision rule separately from the original reference model.
 
+### Follow-up results
+
+The training-only selection chose class-weighted logistic regression with decision multipliers of 0.6, 1.0 and 0.7 for hate speech, offensive language and neither respectively. Its out-of-fold macro F1 was 73.81%.
+
+| Metric | Reference classifier | Refined decision rule |
+| --- | ---: | ---: |
+| Accuracy | 88.17% | 89.65% |
+| Macro F1 | 74.59% | 75.88% |
+| Hate-speech precision | 38.07% | 44.87% |
+| Hate-speech recall | 54.67% | 49.58% |
+| Hate-speech F1 | 44.88% | 47.11% |
+| False hate-speech classifications | 314 | 215 |
+
+The refined rule reduces incorrect hate-speech labels from 314 to 215, at the cost of detecting 18 fewer of the 353 annotated hate-speech posts. The remaining error rates are substantial. Neither classifier is suitable for autonomous moderation. The [refinement validation](https://github.com/LeonardLeo/hate_speech_detection_model/actions/runs/47682231057) passed six automated tests. The comparison reuses a previously examined test partition and is not independent validation.
+
 ## Interpretation and limitations
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
