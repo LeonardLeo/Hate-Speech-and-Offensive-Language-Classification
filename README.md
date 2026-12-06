@@ -98,6 +98,23 @@ Run `python robustness.py` to evaluate the fixed reference word-and-character lo
 
 This is an additional internal robustness check on the previously examined source corpus, not a new external test. The group-level annotation agreement is conservatively defined as the minimum agreement among normalised duplicates. Agreement is measured from the original annotator votes, not assumed from the class label. Results for the non-unanimous slice reflect ambiguity in the annotation process as well as model errors.
 
+### Measured cross-fold results
+
+The five-fold evaluation covered all 24,511 cleaned posts. Mean macro F1 was 74.29%, with a sample standard deviation of 0.42 percentage points. Fold scores were 74.12%, 74.38%, 73.91%, 74.98% and 74.08%. Pooled accuracy was 87.86%.
+
+| Annotation or text slice | Posts | Accuracy | Macro F1 | Hate-speech recall |
+| --- | ---: | ---: | ---: | ---: |
+| Unanimous votes | 17,273 | 94.47% | 76.69% | 75.19% |
+| Non-unanimous votes | 7,238 | 72.11% | 65.89% | 51.13% |
+| 1–10 words | 9,200 | 88.60% | 75.91% | 64.66% |
+| More than 10 words | 15,311 | 87.42% | 73.26% | 50.11% |
+
+![Accuracy and macro F1 across annotation-agreement slices](docs/annotation-agreement.svg)
+
+Accuracy is 22.36 percentage points lower for non-unanimous annotations. Moreover, 1,150 of the 1,412 hate-speech examples fall in this disagreement group. This is an association, not proof that disagreement causes model errors; the class distributions also differ across the slices.
+
+The [recorded robustness run](https://github.com/LeonardLeo/hate_speech_detection_model/actions/runs/47697875473) passed seven automated tests and produced the complete pooled classification report, fold metrics, confusion matrix and error-slice summaries. Despite stable aggregate macro F1, the pooled hate-speech F1 is only 44.65%, reinforcing the limitations of this task.
+
 ## Interpretation and limitations
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
