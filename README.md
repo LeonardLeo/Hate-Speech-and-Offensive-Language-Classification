@@ -92,6 +92,12 @@ The training-only selection chose class-weighted logistic regression with decisi
 
 The refined rule reduces incorrect hate-speech labels from 314 to 215, at the cost of detecting 18 fewer of the 353 annotated hate-speech posts. The remaining error rates are substantial. Neither classifier is suitable for autonomous moderation. The [refinement validation](https://github.com/LeonardLeo/hate_speech_detection_model/actions/runs/47682231057) passed six automated tests. The comparison reuses a previously examined test partition and is not independent validation.
 
+## Robustness and disagreement analysis
+
+Run `python robustness.py` to evaluate the fixed reference word-and-character logistic regression model across five stratified folds. Each post receives exactly one out-of-fold prediction. Macro F1 is reported by fold, alongside pooled class metrics and error slices by annotation agreement and post length. The annotation counts are used only for error analysis, never as model inputs.
+
+This is an additional internal robustness check on the previously examined source corpus, not a new external test. The group-level annotation agreement is conservatively defined as the minimum agreement among normalised duplicates. Agreement is measured from the original annotator votes, not assumed from the class label. Results for the non-unanimous slice reflect ambiguity in the annotation process as well as model errors.
+
 ## Interpretation and limitations
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
