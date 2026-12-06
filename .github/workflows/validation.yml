@@ -16,7 +16,8 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements.txt -c requirements-lock.txt
+      - run: python check_docs.py
       - run: python -m pytest -q
       - run: python train.py
       - run: python refine.py

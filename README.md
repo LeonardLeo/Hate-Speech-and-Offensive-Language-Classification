@@ -14,6 +14,10 @@ The supplied CSV is located at `Hate Speech Detection Model/twitter.csv`. The te
 
 The CSV also contains annotation counts. These are not used as model features because they are directly related to the target and would introduce label leakage. The dataset can contain distressing language. Examples are not reproduced in this documentation.
 
+## Data provenance
+
+Davidson, T., Warmsley, D., Macy, M. and Weber, I. (2017). *Automated Hate Speech Detection and the Problem of Offensive Language*. ICWSM, 512–515. [Authors' repository](https://github.com/t-davidson/hate-speech-and-offensive-language); [published dataset checksum](https://huggingface.co/datasets/tdavidson/hate_speech_offensive/blob/46ff5f98edd1b55581dddad5b6727f7b0103b/dataset_infos.json). Local SHA-256 `fcb8bc7c68120ae4af04a5b9acd58585513ede11e1548ebf36a5c2040b6f6281` matches the published `labeled_data.csv` checksum exactly. The upstream [MIT licence](https://github.com/t-davidson/hate-speech-and-offensive-language/blob/master/LICENSE) identifies Tom Davidson (2017) as copyright holder. Underlying third-party tweet rights are a separate question.
+
 ## Method
 
 Text is case-folded, HTML entities are decoded, and usernames and links are replaced with placeholder tokens. Negation and punctuation are retained. Normalised duplicate messages are removed; all copies of a message with conflicting labels are excluded. The cleaned data is split into 75% training and 25% testing using stratification and a fixed random seed.
@@ -29,7 +33,7 @@ Macro F1 assigns the same weight to each class. This matters when a small hate-s
 Use Python 3.11 from the repository root, preferably in a virtual environment.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -c requirements-lock.txt
 python -m pytest -q
 python train.py
 ```
@@ -92,4 +96,4 @@ The refined rule reduces incorrect hate-speech labels from 314 to 215, at the co
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
 
-Data provenance and redistribution permissions should be confirmed before sharing this dataset outside the existing repository.
+The source checksum has been verified; underlying tweet rights require separate consideration.
