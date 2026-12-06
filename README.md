@@ -44,6 +44,31 @@ The training command creates:
 
 The original notebook is retained alongside the dataset. It documents the earlier decision-tree approach.
 
+## Results
+
+Of the 24,783 supplied posts, 56 rows were removed because their normalised text had conflicting labels and 216 duplicate rows were removed. The remaining 24,511 posts comprised 1,412 hate-speech examples, 18,993 offensive-language examples and 4,106 neither examples. The test partition contained 6,128 posts.
+
+| Model | Accuracy | Macro F1 | Hate-speech recall |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 77.48% | 29.10% | 0.00% |
+| Decision tree | 89.03% | 69.31% | 23.51% |
+| Balanced word features | 87.78% | 74.06% | 54.39% |
+| Balanced word and character features | 88.17% | 74.59% | 54.67% |
+
+The combined feature configuration was selected on the training data, where mean cross-validation macro F1 was 73.29%, compared with 72.71% for word features alone.
+
+| Class | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: |
+| Hate speech | 38.07% | 54.67% | 44.88% |
+| Offensive language | 96.45% | 89.30% | 92.74% |
+| Neither | 79.18% | 94.45% | 86.15% |
+
+![Recall by class on the held-out partition](docs/class-recall.svg)
+
+The decision tree has higher overall accuracy, but it identifies only 83 of the 353 hate-speech posts. The selected classifier identifies 193, while misclassifying 290 offensive-language posts and 24 neither posts as hate speech. Its low hate-speech precision is an important limitation for moderation applications.
+
+The [full validation run](https://github.com/LeonardLeo/hate_speech_detection_model/actions/runs/47664242769) contains the recorded metrics, confusion matrices and four passing tests.
+
 ## Interpretation and limitations
 
 The supplied labels reflect annotators' judgements. A prediction is not a factual determination that a person engaged in hate speech. Short posts may lack necessary context, and quoting, irony, reclaimed language or discussion of discrimination can alter meaning. A model trained on this dataset should not be used to make automatic moderation, employment, legal or other consequential decisions. Evaluation on the same source corpus cannot establish fairness across dialects or demographic groups, or reliability on future social-media data.
