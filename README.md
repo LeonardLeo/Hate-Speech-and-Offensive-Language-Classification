@@ -46,7 +46,7 @@ The training command creates:
 | `results/confusion_matrices.png` | Error patterns across all three categories |
 | `results/classifier.joblib` | Selected model pipeline |
 
-The original notebook is retained alongside the dataset. It documents the earlier decision-tree approach.
+The notebook alongside the dataset covers the decision-tree approach.
 
 ## Results
 
@@ -75,7 +75,7 @@ The [full validation run](https://github.com/LeonardLeo/hate_speech_detection_mo
 
 ## Follow-up decision-rule experiment
 
-Run `python refine.py` to compare three logistic regression configurations and class-specific score multipliers. The multipliers are chosen from a fixed grid using macro F1 on out-of-fold training predictions, not test labels. The original test partition is reused, so results are exploratory rather than independent validation. The refined model bundle stores the classifier and its decision rule separately from the original reference model.
+Run `python refine.py` to compare three logistic regression configurations and class-specific score multipliers. The multipliers are chosen from a fixed grid using macro F1 on out-of-fold training predictions, not test labels. The original test partition is reused, so results are exploratory rather than independent validation. The logistic regression model bundle stores the classifier and its decision rule separately from the reference model.
 
 ### Follow-up results
 
