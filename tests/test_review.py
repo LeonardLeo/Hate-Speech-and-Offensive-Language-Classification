@@ -31,3 +31,10 @@ def test_raw_contribution_sum():
     total=r["intercept_difference"]+sum(g["positive"]+g["negative"] for g in r["contributions"])
     assert np.isclose(total,r["raw_margin"])
     assert np.isclose(sum(r["probabilities"]),1)
+
+def test_calibration_bins_and_classes():
+    y=np.array([0,1,2,0]);p=np.array([[.7,.2,.1],[.1,.6,.3],[.2,.2,.6],[.9,.05,.05]])
+    r=reliability(y,p)
+    assert sum(b["n"] for b in r["bins"])==4
+    assert sum(c["support"] for c in r["classwise"])==4
+    assert np.isclose(sum(c["brier"] for c in r["classwise"]),r["brier"])

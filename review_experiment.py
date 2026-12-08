@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import sklearn
 import joblib
-from scipy.special import softmax
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss,confusion_matrix,f1_score
 from sklearn.model_selection import train_test_split
@@ -22,12 +21,21 @@ def partitions(y):
 
 def reliability(y,p):
     pred=p.argmax(1);conf=p.max(1);bins=[]
-    for lo in np.arange(0,1,.1):
-        hi=lo+.1;mask=(conf>=lo)&((conf<hi) if hi<.999999 else (conf<=1))
+    edges=np.linspace(0,1,11)
+    for lo,hi in zip(edges[:-1],edges[1:]):
+        mask=(conf>=lo)&((conf<hi) if hi<1 else (conf<=1))
         if mask.any():
             bins.append({"low":round(float(lo),1),"high":round(float(hi),1),"n":int(mask.sum()),
                          "mean_conf":float(conf[mask].mean()),"accuracy":float((pred[mask]==y[mask]).mean())})
-    return {"n":len(y),"log_loss":float(log_loss(y,p,labels=LABELS)),
+    assert sum(b["n"] for b in bins)==len(y)
+    classes=[]
+    for k in LABELS:
+        actual=(y==k).astype(float);scores=p[:,k];gap=0
+        for lo,hi in zip(edges[:-1],edges[1:]):
+            mask=(scores>=lo)&((scores<hi) if hi<1 else (scores<=1))
+            if mask.any():gap+=mask.sum()*abs(scores[mask].mean()-actual[mask].mean())
+        classes.append({"label":k,"support":int(actual.sum()),"brier":float(np.mean((scores-actual)**2)),"ece":float(gap/len(y))})
+    return {"classwise":classes,"n":len(y),"log_loss":float(log_loss(y,p,labels=LABELS)),
             "brier":float(np.mean(np.sum((p-np.eye(3)[y])**2,axis=1))),
             "ece":float(sum(b["n"]*abs(b["mean_conf"]-b["accuracy"]) for b in bins)/len(y)),"bins":bins}
 
@@ -86,7 +94,7 @@ def run(path=DEFAULT_DATA,out=ROOT/"results/review"):
     slices={k:{"label_counts":np.bincount(y[te][m],minlength=3).tolist(),"policies":[policy_metrics(y[te][m],p[m],t) for t in THRESHOLDS]} for k,m in masks.items() if m.any()}
     result={"schema":1,"sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest(),"data":counts,"sklearn":sklearn.__version__,
         "partitions":{k:{"n":len(i),"counts":np.bincount(y[i],minlength=3).tolist()} for k,i in zip(["train","calibration","policy","evaluation"],[tr,ca,po,te])},
-        "raw":reliability(y[te],raw),"calibrated":reliability(y[te],p),
+        "raw":reliability(y[te],raw),"calibrated":reliability(y[te],p),"raw_decision":policy_metrics(y[te],raw,0),
         "selected":selected,"policy_selection":policy,"evaluation":[policy_metrics(y[te],p,t) for t in THRESHOLDS],
         "slices":slices,"stress":stress(model,cal)}
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
