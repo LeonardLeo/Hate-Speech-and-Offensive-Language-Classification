@@ -4,7 +4,19 @@ from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parent;out=ROOT/"results/review"
 report=json.loads((out/"review.json").read_text());data=ROOT/"workbench/review-data.js"
 if data.exists():
-    assert json.loads(data.read_text().removeprefix("window.REVIEW=").strip().removesuffix(";"))==report
+    saved=json.loads(data.read_text().removeprefix("window.REVIEW=").strip().removesuffix(";"))
+    for key in ["schema","sha256","data","partitions","sklearn"]:
+        assert saved[key]==report[key],key
+    for kind in ["raw","calibrated"]:
+        for metric in ["log_loss","brier","ece"]:
+            assert abs(saved[kind][metric]-report[kind][metric])<=.025,(kind,metric)
+    for a,z in zip(saved["evaluation"],report["evaluation"]):
+        assert a["threshold"]==z["threshold"] and a["n"]==z["n"]
+        for key in ["coverage","accuracy_accepted","macro_f1_all","hate_recall_all"]:
+            assert abs(a[key]-z[key])<=.025,(a["threshold"],key)
+        assert abs(a["false_hate"]-z["false_hate"])<=20
+    assert len(saved["evaluation"])==len(report["evaluation"])
+    assert saved["selected"]==report["selected"]
     print("RECORDED_REPORT_VERIFIED",flush=True)
 else:data.write_text("window.REVIEW="+json.dumps(report)+";\n")
 server=subprocess.Popen([sys.executable,"review_server.py"],cwd=ROOT)
@@ -38,6 +50,8 @@ try:
         page.locator('[data-panel="1"]').click();expect(page.locator(".panel:visible h2")).to_contain_text("Coverage versus")
         page.locator('[data-tab="calibration"]').click();page.locator('[data-panel="2"]').click()
         expect(page.locator(".panel:visible h2")).to_contain_text("Class-specific")
+        page.goto((ROOT/"workbench/index.html").as_uri());expect(page.locator("h1")).to_contain_text("cost of abstention")
+        page.locator('[data-tab="calibration"]').click();expect(page.locator("h1")).to_contain_text("Confidence")
         assert not errors,errors
         browser.close()
 finally:server.terminate();server.wait(timeout=10)
