@@ -36,7 +36,7 @@ try:
         page.set_viewport_size({"width":390,"height":844});page.locator('[data-tab="policy"]').click()
         expect(page.locator(".panel:visible")).to_have_count(1);shot("policy-mobile")
         page.locator('[data-panel="1"]').click();expect(page.locator(".panel:visible h2")).to_contain_text("Coverage versus")
-        page.locator(\'[data-tab="calibration"]\').click();page.locator(\'[data-panel="2"]\').click()
+        page.locator('[data-tab="calibration"]').click();page.locator('[data-panel="2"]').click()
         expect(page.locator(".panel:visible h2")).to_contain_text("Class-specific")
         assert not errors,errors
         browser.close()
