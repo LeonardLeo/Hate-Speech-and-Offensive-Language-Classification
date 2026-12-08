@@ -2,7 +2,9 @@ name: Validate classification
 on:
   push:
     branches: [main, 'portfolio/**']
+    paths: ['train.py','refine.py','robustness.py','Hate Speech Detection Model/**','requirements*.txt','tests/test_train.py','tests/test_refine.py','tests/test_robustness.py','.github/workflows/validation.yml']
   pull_request:
+    paths: ['train.py','refine.py','robustness.py','Hate Speech Detection Model/**','requirements*.txt','tests/test_train.py','tests/test_refine.py','tests/test_robustness.py','.github/workflows/validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
